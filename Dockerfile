@@ -27,7 +27,10 @@ RUN npm ci
 RUN ./node_modules/.bin/license-report > licenses.json
 RUN npm run build
 
-FROM ghcr.io/avolpe/docker-nginx-spa:latest AS web
+FROM nginx:mainline-alpine-slim AS web
+ENV CONFIG_FILE_PATH=/app
+COPY docker/web/default.conf docker/web/expires.conf /etc/nginx/conf.d/
+COPY --chmod=755 docker/web/40-config-js.sh /docker-entrypoint.d/
 COPY --from=web_builder /usr/src/www/build /app
 COPY --from=web_builder /usr/src/www/licenses.json /app/license_info/www.json
 COPY --from=api_builder /usr/src/downloader/output/data.json /app/data.json
